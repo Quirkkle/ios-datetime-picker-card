@@ -1,0 +1,212 @@
+title: Home
+views:
+  - title: dev
+    path: dev
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "# 🕰 iOS DateTime Picker Card dev"
+          - type: entities
+            entities:
+              - input_datetime.test_date_time
+          - type: horizontal-stack
+            cards:
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: With tap actions
+                hour_mode: 24
+                hour_step: 2
+                tap_action:
+                  action: call-service
+                  service: logbook.log
+                  service_data:
+                    name: "iOS time picker card · Tap Action"
+                    message: "Debug"
+                double_tap_action:
+                  action: call-service
+                  service: logbook.log
+                  service_data:
+                    name: "iOS time picker card · Double Tap Action"
+                    message: "Debug"
+                hold_action:
+                  action: call-service
+                  service: logbook.log
+                  service_data:
+                    name: "iOS time picker card · Hold action"
+                    message: "Debug"
+              - type: custom:ios-datetime-picker-card
+                name: Hour mode 12, thin, single, hidden name
+                entity: input_datetime.test_date_time
+                hour_mode: 12
+                layout:
+                  hour_mode: single
+                  thin: true
+                hide:
+                  name: true
+          - type: custom:ios-datetime-picker-card
+            name: delayed
+            entity: input_datetime.test_date_time
+            delay: 1000
+            hour_mode: 12
+            layout:
+              hour_mode: single
+              thin: true
+
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date_time
+            name: Thin
+            layout:
+              thin: true
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date_time
+            name: Hidden seconds
+            hide:
+              seconds: false
+
+          - type: horizontal-stack
+            cards:
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: Hidden name
+                hour_mode: 12
+                hide:
+                  name: true
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: Linked, single hour mode, hidden name
+                link_values: true
+                hour_mode: 12
+                hour_step: 2
+                minute_step: 3
+                layout:
+                  hour_mode: single
+                hide:
+                  name: false
+
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date
+            name: Error
+
+  - title: name inside
+    path: name-inside
+    cards:
+      - type: custom:ios-datetime-picker-card
+        entity: input_datetime.test_date_time
+        name: Inside, controls right
+        hour_mode: 12
+        layout:
+          name: inside
+          align_controls: right
+      - type: horizontal-stack
+        cards:
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date_time
+            name: Inside, hidden name
+            layout:
+              name: inside
+            hide:
+              name: true
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date_time
+            name: Inside, hidden icon
+            layout:
+              name: inside
+            hide:
+              icon: true
+
+  - title: embedded
+    path: embedded
+    cards:
+      - type: vertical-stack
+        cards:
+
+          - type: entities
+            entities:
+              - input_datetime.test_date_time
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: Embedded thin
+                hour_mode: 24
+                hour_step: 2
+                layout:
+                  embedded: true
+                  thin: true
+
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: Inside
+                hour_mode: 24
+                hour_step: 2
+                layout:
+                  name: inside
+
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                hour_mode: 12
+                layout:
+                  hour_mode: single
+                hide:
+                  name: true
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                hour_mode: 12
+                layout:
+                  hour_mode: single
+
+              # Wheel redesign: finest granularity, seconds, and a coalescing delay.
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: Every minute
+                minute_step: 1
+                delay: 300
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: Seconds, 12h
+                hour_mode: 12
+                minute_step: 1
+                second_step: 1
+                delay: 300
+                hide:
+                  seconds: false
+
+  - title: date & modes
+    path: date-modes
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "# 📅 Date/time modes"
+          - type: horizontal-stack
+            cards:
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: mode - date
+                mode: date
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: mode - time
+                mode: time
+          - type: horizontal-stack
+            cards:
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: month_position - left
+                mode: date
+                month_position: left
+              - type: custom:ios-datetime-picker-card
+                entity: input_datetime.test_date_time
+                name: month_position - right
+                mode: date
+                month_position: right
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date_time
+            name: Hidden year, hidden month
+            mode: date
+            hide:
+              year: true
+              month: true
+          - type: custom:ios-datetime-picker-card
+            entity: input_datetime.test_date_time
+            name: Compact date column
+            compact_date: true

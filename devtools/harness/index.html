@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ios-datetime-picker-card harness</title>
+    <!--
+      Standalone render harness: the card with stubbed Home Assistant elements, so
+      the wheels can be iterated on without a Home Assistant round-trip.
+      Serve the repo root and open /devtools/harness/ (append ?dark for dark mode).
+    -->
+    <style>
+      :root {
+        --primary-color: #03a9f4;
+        --primary-text-color: #212121;
+        --secondary-text-color: #727272;
+        --disabled-text-color: #bdbdbd;
+        --card-background-color: #fff;
+        --primary-background-color: #fafafa;
+        --secondary-background-color: #e5e5ea;
+        --ha-card-border-radius: 12px;
+        font-family: 'SF Pro Text', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      }
+      body.dark {
+        --primary-text-color: #e1e1e1;
+        --secondary-text-color: #9b9b9b;
+        --card-background-color: #1c1c1e;
+        --primary-background-color: #111;
+        --secondary-background-color: #2c2c2e;
+        background: #000;
+        color: #fff;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #f2f2f7;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .case {
+        /* Size to the card's own content rather than a fixed guess — wider
+           configs (e.g. full datetime + 12h AM/PM) need more room than
+           narrower ones, and a fixed width just clips whatever doesn't fit. */
+        width: max-content;
+        max-width: 100%;
+      }
+      .case > h2 {
+        font: 600 12px/1.4 ui-monospace, monospace;
+        margin: 0 0 6px;
+        color: #666;
+      }
+      #log {
+        position: fixed;
+        right: 8px;
+        top: 8px;
+        width: 340px;
+        max-height: 620px;
+        overflow: auto;
+        font: 11px/1.4 ui-monospace, monospace;
+        background: #000c;
+        color: #0f0;
+        padding: 6px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="log"></div>
+    <script type="module">
+      // Minimal stand-ins for the Home Assistant elements the card renders into.
+      customElements.define(
+        'ha-card',
+        class extends HTMLElement {
+          connectedCallback() {
+            if (this.shadowRoot) return;
+            const root = this.attachShadow({ mode: 'open' });
+            root.innerHTML = `<style>
+              :host { display:block; background: var(--card-background-color,#fff);
+                      border-radius: var(--ha-card-border-radius,12px);
+                      box-shadow: 0 2px 8px #0002; }
+            </style><slot></slot>`;
+          }
+        }
+      );
+      customElements.define(
+        'state-badge',
+        class extends HTMLElement {
+          connectedCallback() {
+            this.style.cssText =
+              'display:inline-block;width:40px;height:40px;border-radius:50%;background:#0003';
+          }
+        }
+      );
+
+      if (new URLSearchParams(location.search).has('dark')) document.body.classList.add('dark');
+
+      await import('../../dist/ios-datetime-picker-card.js');
+
+      const log = document.getElementById('log');
+      const write = (msg) => {
+        log.textContent = `${log.textContent}\n${msg}`.split('\n').slice(0, 60).join('\n');
+      };
+
+      window.__calls = [];
+      const makeHass = (year, month, day, hour, minute, second, capabilities = {}) => {
+        const { hasDate = true, hasTime = true } = capabilities;
+
+        return {
+          language: 'en',
+          states: {
+            'input_datetime.test': {
+              entity_id: 'input_datetime.test',
+              state: '2026-08-10 09:35:00',
+              attributes: {
+                has_date: hasDate,
+                has_time: hasTime,
+                year,
+                month,
+                day,
+                hour,
+                minute,
+                second,
+                friendly_name: 'Wake up',
+              },
+            },
+          },
+          callService: (domain, service, data) => {
+            window.__calls.push(data);
+            return Promise.resolve();
+          },
+          localize: () => '',
+        };
+      };
+
+      const DEFAULT_HASS = () => makeHass(2026, 8, 10, 9, 35, 20);
+
+      const CASES = [
+        ['default: 24h, minute_step 5', { entity: 'input_datetime.test' }],
+        ['12h + AM/PM', { entity: 'input_datetime.test', hour_mode: 12, name: '12 hour' }],
+        [
+          '12h + seconds',
+          {
+            entity: 'input_datetime.test',
+            hour_mode: 12,
+            hide: { seconds: false },
+            name: 'With seconds',
+          },
+        ],
+        [
+          '24h, minute_step 1',
+          { entity: 'input_datetime.test', minute_step: 1, name: 'Every minute' },
+        ],
+        ['thin', { entity: 'input_datetime.test', layout: { thin: true }, hide: { name: true } }],
+        [
+          'embedded + name inside',
+          {
+            entity: 'input_datetime.test',
+            layout: { embedded: true, name: 'inside' },
+            name: 'Embedded',
+          },
+        ],
+        [
+          'align right',
+          {
+            entity: 'input_datetime.test',
+            layout: { align_controls: 'right' },
+            name: 'Right aligned',
+          },
+        ],
+        [
+          'legacy opts must not throw',
+          {
+            entity: 'input_datetime.test',
+            link_values: true,
+            layout: { hour_mode: 'single' },
+            hour_mode: 12,
+            name: 'Legacy config',
+          },
+        ],
+        ['mode: date', { entity: 'input_datetime.test', mode: 'date', name: 'Date only' }],
+        ['mode: time', { entity: 'input_datetime.test', mode: 'time', name: 'Time only' }],
+        [
+          'month_position: left',
+          { entity: 'input_datetime.test', mode: 'date', month_position: 'left', name: 'Month left' },
+        ],
+        [
+          'month_position: right',
+          { entity: 'input_datetime.test', mode: 'date', month_position: 'right', name: 'Month right' },
+        ],
+        [
+          'hide day + year',
+          {
+            entity: 'input_datetime.test',
+            mode: 'date',
+            hide: { day: true, year: true },
+            name: 'Month only',
+          },
+        ],
+        ['compact_date', { entity: 'input_datetime.test', compact_date: true, name: 'Compact date' }],
+        [
+          'compact_date, date only',
+          {
+            entity: 'input_datetime.test',
+            mode: 'date',
+            compact_date: true,
+            name: 'Compact date only',
+          },
+        ],
+      ];
+
+      for (const [title, config] of CASES) {
+        const wrap = document.createElement('div');
+        wrap.className = 'case';
+        wrap.innerHTML = `<h2>${title}</h2>`;
+
+        const card = document.createElement('ios-datetime-picker-card');
+        card.setConfig({ type: 'custom:ios-datetime-picker-card', ...config });
+        card.hass = DEFAULT_HASS();
+
+        wrap.appendChild(card);
+        document.body.appendChild(wrap);
+      }
+
+      // Expose a hook so the screenshot script can poke at state.
+      window.__cards = [...document.querySelectorAll('ios-datetime-picker-card')];
+      window.__setHass = (year, month, day, hour, minute, second) =>
+        window.__cards.forEach((c) => (c.hass = makeHass(year, month, day, hour, minute, second)));
+
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      document.body.dataset.ready = 'true';
+      write('--- done ---');
+    </script>
+  </body>
+</html>
