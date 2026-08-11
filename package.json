@@ -1,6 +1,6 @@
 {
   "name": "ios-datetime-picker-card",
-  "version": "1.4.0",
+  "version": "1.0.0",
   "author": "Quirkkle",
   "description": "iOS-style date and time picker card for Home Assistant Lovelace",
   "keywords": [
